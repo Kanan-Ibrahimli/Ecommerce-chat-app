@@ -5,84 +5,137 @@ import axios from "../lib/axios";
 export const useProductStore = create((set, get) => ({
   products: [],
   loading: false,
-  error: null,
+  filteredProducts: [],
+  sortBy: "default",
 
   setProducts: (products) => set({ products }),
 
+  // Sort products by price
+  setSortBy: (sortOption) => {
+    set({ sortBy: sortOption });
+
+    const { filteredProducts } = get();
+    let sorted = [...filteredProducts];
+
+    if (sortOption === "price-asc") {
+      sorted.sort((a, b) => a.price - b.price);
+    } else if (sortOption === "price-desc") {
+      sorted.sort((a, b) => b.price - a.price);
+    }
+    // if "default", keep current order
+
+    set({ filteredProducts: sorted });
+  },
+
+  // Search/filter by product name
+  searchProducts: (query) => {
+    const { products } = get();
+
+    if (!query.trim()) {
+      set({ filteredProducts: products });
+      return;
+    }
+
+    const filtered = products.filter((product) =>
+      product.name.toLowerCase().includes(query.toLowerCase())
+    );
+
+    set({ filteredProducts: filtered });
+  },
+
   createProduct: async (productData) => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       const res = await axios.post("/products", productData);
-      const currentProducts = get().products;
-      set({
-        products: [...currentProducts, res.data],
+      set((prevState) => ({
+        products: [...prevState.products, res.data],
         loading: false,
-      });
-      toast.success("Product created successfully!");
+      }));
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to create product");
-      set({ loading: false, error: error.message });
+      toast.error(error.response.data.error);
+      set({ loading: false });
     }
   },
 
   fetchAllProducts: async () => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       const response = await axios.get("/products");
-      set({ products: response.data.products, loading: false });
+      set({
+        products: response.data.products,
+        filteredProducts: response.data.products,
+        loading: false,
+        sortBy: "default",
+      });
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch products");
-      set({ loading: false, error: error.message });
+      set({ error: "Failed to fetch products", loading: false });
+      toast.error(error.response.data.error || "Failed to fetch products");
     }
   },
 
   fetchProductsByCategory: async (category) => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       const response = await axios.get(`/products/category/${category}`);
-      set({ products: response.data.products, loading: false });
+      set({
+        products: response.data.products,
+        filteredProducts: response.data.products,
+        loading: false,
+        sortBy: "default",
+      });
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch products");
-      set({ loading: false, error: error.message });
+      set({ error: "Failed to fetch products", loading: false });
+      toast.error(error.response.data.error || "Failed to fetch products");
     }
   },
 
   deleteProduct: async (productId) => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       await axios.delete(`/products/${productId}`);
-      const updatedProducts = get().products.filter((product) => product._id !== productId);
-      set({ products: updatedProducts, loading: false });
-      toast.success("Product deleted successfully!");
+      set((prevProducts) => ({
+        products: prevProducts.products.filter(
+          (product) => product._id !== productId
+        ),
+        loading: false,
+      }));
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to delete product");
-      set({ loading: false, error: error.message });
+      set({ loading: false });
+      toast.error(error.response.data.error || "Failed to delete product");
     }
   },
 
   toggleFeaturedProduct: async (productId) => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       const response = await axios.patch(`/products/${productId}`);
-      const updatedProducts = get().products.map((product) =>
-        product._id === productId ? { ...product, isFeatured: response.data.isFeatured } : product
-      );
-      set({ products: updatedProducts, loading: false });
-      toast.success("Product updated successfully!");
+      set((prevProducts) => ({
+        products: prevProducts.products.map((product) =>
+          product._id === productId
+            ? { ...product, isFeatured: response.data.isFeatured }
+            : product
+        ),
+        loading: false,
+      }));
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to update product");
-      set({ loading: false, error: error.message });
+      set({ loading: false });
+      toast.error(error.response.data.error || "Failed to update product");
     }
   },
 
   fetchFeaturedProducts: async () => {
-    set({ loading: true, error: null });
+    set({ loading: true });
     try {
       const response = await axios.get("/products/featured");
-      set({ products: response.data, loading: false });
+      set({
+        products: response.data,
+        filteredProducts: response.data,
+        loading: false,
+        sortBy: "default",
+      });
     } catch (error) {
-      toast.error(error.response?.data?.error || "Failed to fetch featured products");
-      set({ loading: false, error: error.message });
+      set({ error: "Failed to fetch products", loading: false });
+      console.log("Error fetching featured products:", error);
     }
   },
 }));
