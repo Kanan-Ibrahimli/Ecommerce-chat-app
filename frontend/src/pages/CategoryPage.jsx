@@ -28,6 +28,18 @@ const CategoryPage = () => {
     setCurrentPage(pageNumber);
   };
 
+  const handleNextPage = () => {
+    if (currentPage < totalPages) {
+      setCurrentPage((prev) => prev + 1);
+    }
+  };
+
+  const handlePreviousPage = () => {
+    if (currentPage > 1) {
+      setCurrentPage((prev) => prev - 1);
+    }
+  };
+
   return (
     <div className="min-h-screen">
       <div className="relative z-10 max-w-screen-xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -65,21 +77,45 @@ const CategoryPage = () => {
           )}
         </motion.div>
 
-        <div className="flex justify-center mt-4">
-          {Array.from({ length: totalPages }, (_, index) => (
+        {totalPages > 1 && (
+          <div className="flex justify-center mt-4">
             <button
-              key={index + 1}
-              onClick={() => handlePageChange(index + 1)}
+              onClick={handlePreviousPage}
+              disabled={currentPage === 1}
               className={`mx-1 px-3 py-1 rounded ${
-                currentPage === index + 1
-                  ? "bg-orange-600 text-white"
-                  : "bg-gray-300"
+                currentPage === 1
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-orange-600 text-white"
               }`}
             >
-              {index + 1}
+              &lt; Previous
             </button>
-          ))}
-        </div>
+            {Array.from({ length: totalPages }, (_, index) => (
+              <button
+                key={index + 1}
+                onClick={() => handlePageChange(index + 1)}
+                className={`mx-1 px-3 py-1 rounded ${
+                  currentPage === index + 1
+                    ? "bg-orange-600 text-white"
+                    : "bg-gray-300"
+                }`}
+              >
+                {index + 1}
+              </button>
+            ))}
+            <button
+              onClick={handleNextPage}
+              disabled={currentPage === totalPages}
+              className={`mx-1 px-3 py-1 rounded ${
+                currentPage === totalPages
+                  ? "bg-gray-300 cursor-not-allowed"
+                  : "bg-orange-600 text-white"
+              }`}
+            >
+              Next &gt;
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

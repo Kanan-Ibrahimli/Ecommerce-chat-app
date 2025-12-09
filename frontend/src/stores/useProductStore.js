@@ -138,4 +138,28 @@ export const useProductStore = create((set, get) => ({
       console.log("Error fetching featured products:", error);
     }
   },
+
+  fetchProductById: async (id) => {
+    const { products } = get();
+
+    const cached = products.find(p => p._id === id || p.id === id);
+    if (cached) return cached;
+
+    set({ loading: true });
+    try {
+      const res = await axios.get(`/products/${id}`);
+      const fetched = res.data;
+
+      set(prev => ({
+        products: [...prev.products.filter(p => (p._id || p.id) !== (fetched._id || fetched.id)), fetched],
+        loading: false,
+      }));
+
+      return fetched;
+    } catch (error) {
+      set({ loading: false });
+      toast.error(error.response?.data?.error || "Failed to fetch product");
+      throw error;
+    }
+  },
 }));
