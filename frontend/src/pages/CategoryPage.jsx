@@ -1,6 +1,6 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useProductStore } from "../stores/useProductStore";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import ProductCard from "../components/ProductCard";
 import SearchBar from "../components/SearchBar";
@@ -9,10 +9,24 @@ const CategoryPage = () => {
   const { fetchProductsByCategory, filteredProducts, loading } =
     useProductStore();
   const { category } = useParams();
+  const [currentPage, setCurrentPage] = useState(1);
+  const productsPerPage = 5;
 
   useEffect(() => {
     fetchProductsByCategory(category);
   }, [fetchProductsByCategory, category]);
+
+  const indexOfLastProduct = currentPage * productsPerPage;
+  const indexOfFirstProduct = indexOfLastProduct - productsPerPage;
+  const currentProducts = filteredProducts.slice(
+    indexOfFirstProduct,
+    indexOfLastProduct
+  );
+  const totalPages = Math.ceil(filteredProducts.length / productsPerPage);
+
+  const handlePageChange = (pageNumber) => {
+    setCurrentPage(pageNumber);
+  };
 
   return (
     <div className="min-h-screen">
@@ -38,16 +52,34 @@ const CategoryPage = () => {
             <div className="col-span-full text-center text-gray-300">
               Loading...
             </div>
-          ) : filteredProducts?.length === 0 ? (
+          ) : currentProducts.length === 0 ? (
             <h2 className="text-3xl font-semibold text-gray-300 text-center col-span-full">
               No products found
             </h2>
           ) : (
-            filteredProducts?.map((product) => (
-              <ProductCard key={product._id} product={product} />
+            currentProducts.map((product) => (
+              <Link to={`/product/${product._id}`} key={product._id}>
+                <ProductCard product={product} />
+              </Link>
             ))
           )}
         </motion.div>
+
+        <div className="flex justify-center mt-4">
+          {Array.from({ length: totalPages }, (_, index) => (
+            <button
+              key={index + 1}
+              onClick={() => handlePageChange(index + 1)}
+              className={`mx-1 px-3 py-1 rounded ${
+                currentPage === index + 1
+                  ? "bg-orange-600 text-white"
+                  : "bg-gray-300"
+              }`}
+            >
+              {index + 1}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );
