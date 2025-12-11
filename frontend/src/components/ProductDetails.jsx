@@ -5,6 +5,7 @@ import { useUserStore } from "../stores/useUserStore";
 import { useCartStore } from "../stores/useCartStore";
 import { ShoppingCart } from "lucide-react";
 import toast from "react-hot-toast";
+import PeopleAlsoBought from "./PeopleAlsoBought";
 
 const ProductDetails = () => {
   const { productId } = useParams();
@@ -77,6 +78,7 @@ const ProductDetails = () => {
           </button>
         </div>
       </div>
+      <PeopleAlsoBought />
     </div>
   );
 };
