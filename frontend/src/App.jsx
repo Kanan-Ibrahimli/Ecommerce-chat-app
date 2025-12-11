@@ -5,6 +5,7 @@ import SignUpPage from "./pages/SignUpPage";
 import LoginPage from "./pages/LoginPage";
 import AdminPage from "./pages/AdminPage";
 import CategoryPage from "./pages/CategoryPage";
+import AdminChatPage from "./pages/AdminChatPage";
 
 import Navbar from "./components/Navbar";
 import { Toaster } from "react-hot-toast";
@@ -27,10 +28,14 @@ function App() {
   useEffect(() => {
     if (!user) return;
 
-    getCartItems();
+    if (user.role !== "admin") {
+      getCartItems();
+    }
   }, [getCartItems, user]);
 
   if (checkingAuth) return <LoadingSpinner />;
+
+  const isAdmin = user?.role === "admin";
 
   return (
     <div className="min-h-screen bg-blue-900 text-white relative overflow-hidden">
@@ -59,11 +64,21 @@ function App() {
               user?.role === "admin" ? <AdminPage /> : <Navigate to="/login" />
             }
           />
-          <Route path="/category/:category" element={<CategoryPage />} />
+          <Route
+            path="/admin-chat"
+            element={
+              user?.role === "admin" ? (
+                <AdminChatPage />
+              ) : (
+                <Navigate to="/login" />
+              )
+            }
+          />
           <Route
             path="/cart"
-            element={user ? <CartPage /> : <Navigate to="/login" />}
+            element={user && !isAdmin ? <CartPage /> : <Navigate to="/" />}
           />
+          <Route path="/category/:category" element={<CategoryPage />} />
           <Route path="/product/:productId" element={<ProductDetails />} />
           <Route
             path="/purchase-success"
