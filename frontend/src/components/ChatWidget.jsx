@@ -39,7 +39,6 @@ const ChatWidget = () => {
   const convMsgs = convId ? messages[convId] || [] : [];
   const isMine = (m) => (m.from?._id || m.from) === user._id;
 
-  // 🔽 Yeni mesaj gələndə avtomatik ən aşağıya scroll et
   useEffect(() => {
     if (!open) return;
     if (!messagesEndRef.current) return;
@@ -124,7 +123,6 @@ const ChatWidget = () => {
         </div>
       )}
 
-      {/* FAB */}
       <button
         className="fixed bottom-4 right-4 w-12 h-12 rounded-full 
                    bg-emerald-500 hover:bg-emerald-400 

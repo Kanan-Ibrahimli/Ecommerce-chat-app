@@ -51,7 +51,6 @@ const io = new IOServer(httpServer, {
   },
 });
 
-// -------- SOCKET AUTH (COOKIE accessToken ilə) --------
 io.use(async (socket, next) => {
   try {
     const cookieHeader = socket.handshake.headers.cookie || "";
