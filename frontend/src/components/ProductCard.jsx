@@ -5,7 +5,6 @@ import { useCartStore } from "../stores/useCartStore";
 import { useNavigate } from "react-router-dom";
 
 const ProductCard = ({ product }) => {
-  console.log("Product in ProductCard:", product);
   const navigate = useNavigate();
   const { user } = useUserStore();
   const { addToCart } = useCartStore();

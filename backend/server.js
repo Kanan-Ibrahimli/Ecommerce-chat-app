@@ -13,6 +13,7 @@ import couponRoutes from "./routes/coupon.route.js";
 import paymentRoutes from "./routes/payment.route.js";
 import analyticsRoutes from "./routes/analytics.route.js";
 import chatRoutes from "./routes/chat.route.js";
+import orderRoutes from "./routes/order.route.js";
 
 import { connectDB } from "./lib/db.js";
 import User from "./models/user.model.js";
@@ -34,6 +35,7 @@ app.use("/api/cart", cartRoutes);
 app.use("/api/coupons", couponRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/analytics", analyticsRoutes);
+app.use("/api/orders", orderRoutes);
 app.use("/api/chat", chatRoutes);
 
 if (process.env.NODE_ENV === "production") {
@@ -51,7 +53,6 @@ const io = new IOServer(httpServer, {
   },
 });
 
-// -------- SOCKET AUTH (COOKIE accessToken ilə) --------
 io.use(async (socket, next) => {
   try {
     const cookieHeader = socket.handshake.headers.cookie || "";
